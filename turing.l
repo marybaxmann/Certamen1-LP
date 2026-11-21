@@ -51,7 +51,7 @@
     return USA;
 }
 
-\'[^\']\' {
+\'[^\']+\' {
     yylval.texto = strdup(yytext);
     return SIMBOLO;    
 }
