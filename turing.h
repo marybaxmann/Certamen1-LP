@@ -5,8 +5,8 @@
 #define MAX_SIMBOLOS 100
 #define MAX_TRANSICIONES 100
 #define TAM_CINTA 100
+#define MAX_LARGO_SIMBOLO 50
 #define MAX_FINALES 100
-
 #define MAX_SUBRUTINAS 20
 #define MAX_TRANSICIONES_SUBRUTINA 100
 
@@ -60,7 +60,7 @@ extern int cantidad_finales;
 
 extern char *estado_actual;
 
-extern char cinta[TAM_CINTA];
+extern char cinta[TAM_CINTA][MAX_LARGO_SIMBOLO  ];
 extern int posicion_cabezal;
 
 extern Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
@@ -92,7 +92,8 @@ int es_estado_final(char *nombre);
 
 void inicializar_cinta(const char *entrada);
 void mostrar_cinta();
-void convertir_simbolo(char simbolo, char resultado[4]);
+void convertir_simbolo(const char *simbolo,
+    char resultado[MAX_LARGO_SIMBOLO + 2]);
 void ejecutar_transicion(Transicion *t);
 void ejecutar_maquina();
 void agregar_subrutina(char *nombre, char *parametro);

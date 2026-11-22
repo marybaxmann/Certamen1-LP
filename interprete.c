@@ -1,50 +1,94 @@
 #include <stdio.h>
-
+#include <string.h>
 #include "turing.h"
 
-char cinta[TAM_CINTA];
+char cinta[TAM_CINTA][MAX_LARGO_SIMBOLO];
 int posicion_cabezal = 0;
 
 void inicializar_cinta(const char *entrada) {
-    /* Primero llenamos toda la cinta con blancos */
+    /* Llenamos la cinta con blancos */
     for (int i = 0; i < TAM_CINTA; i++) {
-        cinta[i] = '_';
+        strcpy(cinta[i], "_");
     }
 
-    /* Luego copiamos la entrada al comienzo de la cinta */
     int i = 0;
 
-    while (entrada[i] != '\0' && i < TAM_CINTA) {
-        cinta[i] = entrada[i];
-        i++;
+    /* Entrada con simbolos separados por comas */
+    if (strchr(entrada, ',') != NULL) {
+        const char *inicio = entrada;
+
+        while (*inicio != '\0' && i < TAM_CINTA) {
+            const char *fin = strchr(inicio, ',');
+            size_t largo = fin ? (size_t)(fin - inicio) : strlen(inicio);
+
+            if (largo == 0 || largo >= MAX_LARGO_SIMBOLO) {
+                printf("ERROR: simbolo de cinta invalido.\n");
+                return;
+            }
+
+            memcpy(cinta[i], inicio, largo);
+            cinta[i][largo] = '\0';
+            i++;
+
+            if (fin == NULL) {
+                break;
+            }
+
+            inicio = fin + 1;
+        }
+
+    } else {
+        /* Entrada tradicional: un caracter por celda */
+        while (entrada[i] != '\0' && i < TAM_CINTA) {
+            cinta[i][0] = entrada[i];
+            cinta[i][1] = '\0';
+            i++;
+        }
     }
 
-    /* El cabezal comienza en la primera posición */
     posicion_cabezal = 0;
 }
 
 void mostrar_cinta() {
     for (int i = 0; i < 10; i++) {
         if (i == posicion_cabezal) {
-            printf("[%c]", cinta[i]);
+            printf("[%s]", cinta[i]);
         } else {
-            printf(" %c ", cinta[i]);
+            printf(" %s ", cinta[i]);
         }
     }
 
     printf("\n");
 }
 
-void convertir_simbolo(char simbolo, char resultado[4]) {
-    resultado[0] = '\'';
-    resultado[1] = simbolo;
-    resultado[2] = '\'';
-    resultado[3] = '\0';
+void convertir_simbolo(
+    const char *simbolo,
+    char resultado[MAX_LARGO_SIMBOLO + 2]
+) {
+    snprintf(
+        resultado,
+        MAX_LARGO_SIMBOLO + 2,
+        "'%s'",
+        simbolo
+    );
 }
 
 void ejecutar_transicion(Transicion *t) {
     /* 1. Escribir el nuevo símbolo en la cinta */
-    cinta[posicion_cabezal] = t->simbolo_escrito[1];
+    size_t largo = strlen(t->simbolo_escrito);
+    
+    if (largo < 2 || largo - 2 >= MAX_LARGO_SIMBOLO) {
+        printf("ERROR: simbolo escrito demasiado largo.\n");
+    return;
+}
+
+memcpy(
+    cinta[posicion_cabezal],
+    t->simbolo_escrito + 1,
+    largo - 2 
+);
+
+cinta[posicion_cabezal][largo - 2] = '\0';
 
     /* 2. Cambiar al estado destino */
     estado_actual = t->estado_destino;
@@ -69,7 +113,7 @@ void ejecutar_maquina() {
             return;
         }
 
-        char simbolo_actual[4];
+        char simbolo_actual[MAX_LARGO_SIMBOLO + 2];
 
         convertir_simbolo(
             cinta[posicion_cabezal],
