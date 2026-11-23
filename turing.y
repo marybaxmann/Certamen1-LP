@@ -119,10 +119,10 @@ subrutina:
 
 /* Invocación de una subrutina sin parámetros.
    Ejemplo:
-   usa mover;
+   usa mover();
 */
 uso_subrutina:
-    USA ID PUNTO_COMA
+    USA ID PARENTESIS_IZQ PARENTESIS_DER PUNTO_COMA
     {
         Subrutina *s = buscar_subrutina($2);
 
