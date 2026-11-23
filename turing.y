@@ -133,6 +133,10 @@ uso_subrutina:
             );
         } else {
             printf("Subrutina encontrada para uso: %s\n", $2);
+
+            if (validar_alfabeto_subrutina(s)) {
+                expandir_subrutina(s,1);
+            }
         }
     }
     |
