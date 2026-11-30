@@ -1,7 +1,19 @@
+/* turing.c: la "cocina" de la FASE A, donde se guardan y se consultan las máquinas.
+ * El parser (turing.y, el "mesero") le hace pedidos: guarda esto, ¿existe aquello?
+ * En la FASE B, el intérprete también le pregunta cosas (estado inicial, qué regla usar). */
+
 #include <stdio.h>
 #include <string.h>
 
 #include "turing.h"
+
+/* ===== Los datos privados de la cocina =====
+ * Todo es static: ningún otro archivo los toca directamente, solo a través de funciones.
+ * - maquina: la "mesa", la máquina que se está armando (o ejecutando).
+ * - maquinas[] y cantidad_maquinas: el "archivador" con las máquinas ya terminadas.
+ * - errores_semanticos: la cuenta de errores de significado que main revisa.
+ * - subrutina_actual y dentro_subrutina: indican si el parser está leyendo
+ *   una subrutina en vez de una máquina (ver el "doble camino" más abajo). */
 static Maquina maquina;
 static Maquina maquinas[MAX_MAQUINAS];
 static int cantidad_maquinas = 0;
@@ -9,6 +21,10 @@ static int errores_semanticos = 0;
 static Subrutina *subrutina_actual = NULL;
 static int dentro_subrutina = 0;
 
+/* ===== Contador de errores semánticos =====
+ * Cada vez que algo no tiene sentido (estado no declarado, regla repetida...),
+ * quien lo detecta imprime el error y llama a registrar_error().
+ * Al terminar la Fase A, main pregunta total_errores(): si es mayor que 0, no ejecuta. */
 void registrar_error(void) {
     errores_semanticos++;
 }   
@@ -16,6 +32,11 @@ int total_errores(void) {
     return errores_semanticos;
 }
 
+/* ===== Guardar estados =====
+ * El "doble camino": varias funciones de este archivo empiezan con
+ * if (dentro_subrutina ...). Si el parser está leyendo una subrutina, el dato se
+ * guarda en la subrutina; si no, en la mesa (la máquina). Así el parser usa las
+ * mismas funciones para los dos casos. */
 void agregar_estado(char *nombre) {
     if (dentro_subrutina && subrutina_actual != NULL) {
         if (subrutina_actual->cantidad_estados < MAX_ESTADOS) {
@@ -35,6 +56,11 @@ void agregar_estado(char *nombre) {
         printf("Estado guardado: %s\n", nombre);
     }
 }
+
+/* ===== El archivador: de la mesa al archivador y de vuelta =====
+ * terminar_maquina (Fase A, al cerrar la } de la máquina): guarda una copia de la mesa.
+ * total_maquinas y cargar_maquina (Fase B, desde main): cuántas hay y poner una
+ * de vuelta sobre la mesa para ejecutarla. */
 void terminar_maquina(void) {
     if (cantidad_maquinas < MAX_MAQUINAS) {
         maquinas[cantidad_maquinas] = maquina;
@@ -52,6 +78,9 @@ void cargar_maquina(int i) {
     maquina = maquinas[i];
 }
 
+/* ===== Preguntas para validar: ¿existe este estado? =====
+ * El parser pregunta antes de usar un estado (en inicial, finales o transiciones).
+ * Devuelve 1 si existe y 0 si no. También tiene el doble camino máquina/subrutina. */
 int existe_estado(char *nombre) {
     if (dentro_subrutina && subrutina_actual != NULL) {
         for (int i = 0; i < subrutina_actual->cantidad_estados; i++) {
@@ -72,6 +101,11 @@ int existe_estado(char *nombre) {
     return 0;
 }
 
+/* ===== El alfabeto =====
+ * Solo la máquina tiene alfabeto (las subrutinas usan el de la máquina).
+ * Los símbolos se guardan tal como vienen del .tm, con comillas: "'0'".
+ * existe_simbolo lo usan el parser (validar transiciones) y el intérprete
+ * (revisar que la entrada esté en el alfabeto). */
 void agregar_simbolo(char *simbolo) {
     if (maquina.cantidad_simbolos < MAX_SIMBOLOS) {
         maquina.simbolos[maquina.cantidad_simbolos] = simbolo;
@@ -91,6 +125,11 @@ int existe_simbolo(char *simbolo) {
     return 0;
 }
 
+/* ===== Guardar una transición (una "regla") =====
+ * Llena una ficha nueva con sus 5 datos: (estado, lee) -> (estado nuevo, escribe, mueve).
+ * Doble camino: si se está leyendo una subrutina va a su tabla; si no, a la mesa.
+ * En la mesa, la nota nace vacía (NULL); solo conectar() le pone una después.
+ * No valida nada: el parser revisa todo ANTES de llamarla. */
 void agregar_transicion(
     char *estado_origen,
     char *simbolo_leido,
@@ -149,6 +188,10 @@ void agregar_transicion(
         maquina.cantidad_transiciones++;
     }
 }
+
+/* ===== ¿Ya hay una regla para (estado, símbolo)? =====
+ * Es la guardia del determinismo: si ya existe, agregar otra daría dos caminos
+ * para la misma situación. La usan el parser y conectar() antes de agregar. */
 int existe_transicion(char *estado, char *simbolo) {
     if (dentro_subrutina && subrutina_actual != NULL) {
 
@@ -187,6 +230,10 @@ int existe_transicion(char *estado, char *simbolo) {
     return 0;
 }
 
+/* ===== Buscar la regla para (estado, símbolo) =====
+ * Parecida a existe_transicion, pero en vez de responder sí/no devuelve la ficha
+ * misma (un puntero a ella), o NULL si no hay.
+ * La usa el intérprete en cada paso de la Fase B, y conectar() para pegar la nota. */
 Transicion *buscar_transicion(char *estado, char *simbolo) {
     for (int i = 0; i < maquina.cantidad_transiciones; i++) {
         if (
@@ -203,6 +250,10 @@ Transicion *buscar_transicion(char *estado, char *simbolo) {
 
 
 
+/* ===== Estados finales =====
+ * agregar_estado_final (Fase A): con el doble camino máquina/subrutina.
+ * es_estado_final (Fase B): el intérprete la pregunta en cada vuelta del while
+ * para saber si la máquina ya terminó (ACEPTA). */
 void agregar_estado_final(char *nombre) {
     if (dentro_subrutina && subrutina_actual != NULL) {
         if (subrutina_actual->cantidad_finales < MAX_FINALES) {
@@ -236,6 +287,10 @@ int es_estado_final(char *nombre) {
 
     return 0;
 }
+
+/* ===== Estado inicial =====
+ * definir_estado_inicial (Fase A): lo guarda en la subrutina o en la máquina.
+ * obtener_estado_inicial (Fase B): el intérprete lo pide para saber dónde partir. */
 void definir_estado_inicial(char *nombre) {
     if (dentro_subrutina && subrutina_actual != NULL) {
         subrutina_actual->estado_inicial = nombre;
@@ -248,6 +303,10 @@ char *obtener_estado_inicial(void) {
     /* una línea: devolver (return) el campo estado_inicial de maquina */
     return maquina.estado_inicial;
 }
+
+/* ===== Empezar una máquina nueva (Fase A) =====
+ * El parser la llama al leer "maquina Nombre {": limpia la mesa (todo en 0 o NULL)
+ * para que no queden restos de la máquina anterior, y anota el nombre. */
 void iniciar_maquina(char *nombre) {
     Maquina vacia = {0};
     maquina = vacia;
@@ -255,10 +314,17 @@ void iniciar_maquina(char *nombre) {
     maquina.nombre = nombre;
 }
 
+/* ===================== SUBRUTINAS =====================
+ * Una subrutina se guarda aparte, en su propia tabla, mientras el parser la lee.
+ * No se ejecuta sola: cuando una máquina la llama (q1 -> mover(3) -> q2;),
+ * insertar_subrutina pega copias de ella dentro de la máquina. */
 static Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
 static int cantidad_subrutinas = 0;
 
 
+/* agregar_subrutina: reserva una fila vacía en la tabla con el nombre y el parámetro.
+ * buscar_subrutina: la encuentra por su nombre (o NULL si no existe); la usa el
+ * parser cuando una transición llama a una subrutina. */
 void agregar_subrutina(char *nombre, char *parametro) {
     if (cantidad_subrutinas < MAX_SUBRUTINAS) {
         tabla_subrutinas[cantidad_subrutinas].nombre = nombre;
@@ -283,11 +349,20 @@ Subrutina *buscar_subrutina(char *nombre) {
 
     return NULL;
 }
+/* ===== Ayudante 1: el nombre de un estado copiado =====
+ * Arma un nombre único como "q1_mover2_s0": llamada desde q1, subrutina mover,
+ * copia 2, estado s0. Así dos llamadas a la misma subrutina no chocan.
+ * strdup hace una copia que sobrevive, porque texto muere al salir de la función. */
 char *nombre_copia(char *origen, char *subrutina, int copia, char *estado) {
     char texto[200];
     snprintf(texto, sizeof(texto), "%s_%s%d_%s", origen, subrutina, copia, estado);
     return strdup(texto);
 }
+/* ===== Ayudante 2: el "salto" de un estado a otro =====
+ * Crea una transición por cada símbolo del alfabeto que escribe lo mismo que lee
+ * y no mueve el cabezal: la cinta queda igual y solo cambia el estado.
+ * Si "desde" ya tenía una regla para algún símbolo, es ERROR SEMANTICO (habría
+ * dos caminos). La nota, si viene, se pega en cada transición creada. */
 void conectar(char *desde, char *hacia, char *nota) {
     for (int i = 0; i < maquina.cantidad_simbolos; i++) {
         char *simbolo = maquina.simbolos[i];
@@ -313,6 +388,12 @@ void conectar(char *desde, char *hacia, char *nota) {
         }
     }
 }
+/* ===== Pegar una subrutina dentro de la máquina =====
+ * La llama el parser al leer "origen -> s(n) -> destino;". Pega n copias de la
+ * subrutina s, en 5 partes: estados de cada copia, sus transiciones, unir cada
+ * copia con la siguiente, entrar desde origen y salir hacia destino.
+ * Al terminar, la subrutina ya es parte de la máquina: el intérprete solo ve
+ * estados y transiciones normales, más las notas [entra a ...] y [sale de ...]. */
 void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
     /* crear los estados de cada copia */
     for (int r = 1; r <= n; r++) {
@@ -358,6 +439,9 @@ void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
     }
 }
 
+/* ===== ¿La subrutina usa símbolos que la máquina conoce? =====
+ * Revisa que cada símbolo que lee o escribe la subrutina esté en el alfabeto de la
+ * máquina. Hoy la llama la regla vieja "usa X(n);" de turing.y. */
 int validar_alfabeto_subrutina(Subrutina *s) {
     int valida = 1;
 
@@ -390,6 +474,11 @@ int validar_alfabeto_subrutina(Subrutina *s) {
     return valida;
 }
 
+/* ===== El "modo subrutina" del parser =====
+ * iniciar_subrutina: al leer "subrutina X {", crea su fila y activa el modo
+ * subrutina; desde ahí, el doble camino de agregar_* guarda en la subrutina.
+ * terminar_subrutina: al cerrar su }, vuelve al modo máquina.
+ * estamos_en_subrutina: el parser pregunta en qué modo está. */
 void iniciar_subrutina(char *nombre, char *parametro) {
     agregar_subrutina(nombre, parametro);
     subrutina_actual = buscar_subrutina(nombre);
@@ -404,6 +493,10 @@ int estamos_en_subrutina(void) {
     return dentro_subrutina;
 }
 
+/* ===== Mecanismo VIEJO de subrutinas (pendiente de eliminar) =====
+ * Lo usa la regla vieja "usa X(n);". Pega las copias ANTES de la máquina y cambia
+ * su estado inicial a la primera copia, así que la subrutina siempre corre al
+ * principio y no se puede llamar en medio. Lo reemplaza insertar_subrutina. */
 int expandir_subrutina(Subrutina *s, int repeticiones) {
     if (repeticiones <= 0) {
         printf(
