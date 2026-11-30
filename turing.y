@@ -258,10 +258,9 @@ inicial:
                     $3
                 );
             } else {
-                estado_actual = $3;
+                definir_estado_inicial($3);
 
                 printf("Estado inicial valido: %s\n", $3);
-                printf("Estado actual guardado: %s\n", estado_actual);
             }
 
         } else {

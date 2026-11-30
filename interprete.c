@@ -90,10 +90,8 @@ memcpy(
 
 cinta[posicion_cabezal][largo - 2] = '\0';
 
-    /* 2. Cambiar al estado destino */
-    estado_actual = t->estado_destino;
 
-    /* 3. Mover el cabezal */
+    /* Mover el cabezal */
     if (t->movimiento == MOV_IZQ) {
         posicion_cabezal--;
     }
@@ -105,7 +103,8 @@ cinta[posicion_cabezal][largo - 2] = '\0';
     }
 }
 void ejecutar_maquina() {
-    while (!es_estado_final(estado_actual)) {
+char *estado = obtener_estado_inicial();
+    while (!es_estado_final(estado)) {
 
         /* Evita leer fuera de los límites de la cinta */
         if (posicion_cabezal < 0 || posicion_cabezal >= TAM_CINTA) {
@@ -121,12 +120,12 @@ void ejecutar_maquina() {
         );
 
         Transicion *t =
-            buscar_transicion(estado_actual, simbolo_actual);
+            buscar_transicion(estado, simbolo_actual);
 
         if (t == NULL) {
             printf(
                 "Maquina detenida: no existe transicion para (%s, %s).\n",
-                estado_actual,
+                estado,
                 simbolo_actual
             );
 
@@ -142,13 +141,14 @@ void ejecutar_maquina() {
         );
 
         ejecutar_transicion(t);
+        estado = t->estado_destino;
 
-        printf("Estado actual: %s\n", estado_actual);
+        printf("Estado actual: %s\n", estado);
         mostrar_cinta();
     }
 
     printf(
         "\nMaquina detenida en estado final: %s\n",
-        estado_actual
+        estado
     );
 }

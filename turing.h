@@ -64,8 +64,6 @@ typedef struct {
 
 
 
-extern char *estado_actual;
-
 extern char cinta[TAM_CINTA][MAX_LARGO_SIMBOLO  ];
 extern int posicion_cabezal;
 
@@ -93,6 +91,8 @@ void agregar_transicion(
 int existe_transicion(char *estado, char *simbolo);
 Transicion *buscar_transicion(char *estado, char *simbolo);
 
+void definir_estado_inicial(char *nombre);
+char *obtener_estado_inicial(void);
 void agregar_estado_final(char *nombre);
 int es_estado_final(char *nombre);
 

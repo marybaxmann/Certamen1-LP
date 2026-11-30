@@ -5,8 +5,6 @@
 static Maquina maquina;
 
 
-char *estado_actual = NULL;
-
 int maquina_definida = 0;
 
 
@@ -177,6 +175,9 @@ Transicion *buscar_transicion(char *estado, char *simbolo) {
     return NULL;
 }
 
+
+
+
 void agregar_estado_final(char *nombre) {
     if (dentro_subrutina && subrutina_actual != NULL) {
         if (subrutina_actual->cantidad_finales < MAX_FINALES) {
@@ -210,6 +211,14 @@ int es_estado_final(char *nombre) {
 
     return 0;
 }
+void definir_estado_inicial(char *nombre) {
+    maquina.estado_inicial = nombre;
+}
+char *obtener_estado_inicial(void) {
+    /* una línea: devolver (return) el campo estado_inicial de maquina */
+    return maquina.estado_inicial;
+}
+
 Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
 int cantidad_subrutinas = 0;
 
@@ -279,7 +288,7 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
         return 0;
     }
 
-    char *inicio_maquina = estado_actual;
+    char *inicio_maquina = maquina.estado_inicial;
 
     for (int r = 1; r <= repeticiones; r++) {
 
@@ -461,11 +470,11 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
         s->estado_inicial
     );
 
-    estado_actual = strdup(primer_inicio);
+    maquina.estado_inicial = strdup(primer_inicio);
 
     printf(
         "Nuevo estado inicial por composicion: %s\n",
-        estado_actual
+        maquina.estado_inicial
     );
 
     return 1;
