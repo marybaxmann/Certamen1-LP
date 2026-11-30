@@ -46,6 +46,22 @@ typedef struct {
     int cantidad_transiciones;
 } Subrutina;
 
+typedef struct {
+    char *nombre;
+    char *simbolos[MAX_SIMBOLOS];
+    int cantidad_simbolos;
+
+    char *estados[MAX_ESTADOS];
+    int cantidad_estados;
+    char *transiciones[MAX_TRANSICIONES];
+    int cantidad_transiciones;
+
+    char *estado_inicial;
+
+    char *finales[MAX_FINALES];
+    int cantidad_finales;
+} Maquina;
+
 extern char *tabla_estados[MAX_ESTADOS];
 extern int cantidad_estados;
 
