@@ -48,9 +48,22 @@ void inicializar_cinta(const char *entrada) {
 
     posicion_cabezal = 0;
 }
-
+int ultima_celda_usada(void) {
+    for (int i = TAM_CINTA - 1; i >= 0; i--) {
+        /* si la celda i NO es "_", devolver i */
+        if (strcmp(cinta[i], "_") != 0) {
+            return i;
+        }
+    }
+    return -1;   /* llegó al principio sin encontrar nada: la cinta está vacía */
+}
 void mostrar_cinta() {
-    for (int i = 0; i < 10; i++) {
+    int fin = ultima_celda_usada();
+    /* si el cabezal está más a la derecha que fin, fin pasa a ser la posición del cabezal */
+    if (posicion_cabezal > fin) {
+        fin = posicion_cabezal;
+    }
+    for (int i = 0; i <= fin; i++) {
         if (i == posicion_cabezal) {
             printf("[%s]", cinta[i]);
         } else {
@@ -60,7 +73,16 @@ void mostrar_cinta() {
 
     printf("\n");
 }
+void mostrar_cinta_final(void) {
+    int fin = ultima_celda_usada();
 
+    printf("Cinta final: ");
+    for (int i = 0; i <= fin; i++) {
+            printf("%s", cinta[i]);
+        /* imprimir la celda i, sin espacios ni corchetes */
+    }
+    printf("\n");
+}
 void convertir_simbolo(
     const char *simbolo,
     char resultado[MAX_LARGO_SIMBOLO + 2]

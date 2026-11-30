@@ -23,6 +23,9 @@ int main(int argc, char *argv[]) {
             mostrar_cinta();
 
             ejecutar_maquina();
+            printf("\nCinta final:\n");
+            mostrar_cinta_final();
+
         }
     }
 

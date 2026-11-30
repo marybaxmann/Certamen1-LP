@@ -99,6 +99,7 @@ void cargar_maquina(int i);
 
 void inicializar_cinta(const char *entrada);
 void mostrar_cinta();
+void mostrar_cinta_final(void);
 void convertir_simbolo(const char *simbolo,
     char resultado[MAX_LARGO_SIMBOLO + 2]);
 void ejecutar_transicion(Transicion *t);
