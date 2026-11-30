@@ -160,3 +160,14 @@ make clean
 ```
 
 Luego se puede reconstruir todo con `make`.
+## Supuestos del modelo
+
+- **Cinta extensible.** La cinta parte con 100 celdas y crece de a una
+  cuando el cabezal sale por cualquiera de los dos bordes, así que nunca
+  hay error por salirse de la cinta. Al crecer por la izquierda, todo se
+  corre un lugar a la derecha y la celda 0 queda en blanco.
+- **Símbolo blanco.** El blanco es `_` y todo alfabeto debe incluirlo.
+- **Símbolos de varios caracteres.** Se permiten (por ejemplo `'00'`),
+  por eso los símbolos van entre comillas simples.
+- **Límite de pasos.** Una máquina se detiene a los 10.000 pasos para
+  evitar bucles infinitos (resultado: DETENIDA).

@@ -34,6 +34,8 @@ run-incrementador: $(TARGET)
 
 run-sumador: $(TARGET)
 	./$(TARGET) "11+111" < sumador_unario.tm
+run-complemento: $(TARGET)
+	./$(TARGET) 010 < complemento.tm
 
 clean:
 	rm -f $(TARGET) turing.exe turing.tab.c turing.tab.h lex.yy.c *.o
