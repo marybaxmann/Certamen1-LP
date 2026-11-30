@@ -134,10 +134,26 @@ const char *nombre_movimiento(TipoMovimiento m) {
     }
     
 }
+int cinta_valida(void) {
+    int fin = ultima_celda_usada();
 
+    for (int i = 0; i <= fin; i++) {
+        char simbolo[MAX_LARGO_SIMBOLO + 2];
+        convertir_simbolo(cinta[i], simbolo);
+        if (!existe_simbolo(simbolo)) {
+            printf("ERROR: el simbolo '%s' de la entrada no pertenece al alfabeto.\n", cinta[i]);
+            return 0;
+        }
+    }
+    return 1;   /* revisó todas las celdas y estaban bien */
+}
 void ejecutar_maquina() {
 char *estado = obtener_estado_inicial();
 int pasos = 0;
+    if (!cinta_valida()) {
+        printf("Resultado: ENTRADA INVALIDA\n");
+        return;
+    }
     while (!es_estado_final(estado)) {
         if (pasos >= MAX_PASOS) {
             printf("ERROR: se alcanzó el límite de pasos (%d). Posible bucle infinito.\n", MAX_PASOS);
