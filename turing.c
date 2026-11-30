@@ -311,6 +311,42 @@ void conectar(char *desde, char *hacia) {
         }
     }
 }
+void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
+    /* (a) crear los estados de cada copia */
+    for (int r = 1; r <= n; r++) {
+        for (int i = 0; i < s->cantidad_estados; i++) {
+            agregar_estado( nombre_copia(origen, s->nombre, r, s->estados[i]) );
+        }
+    }
+        /* (b) copiar las transiciones de cada copia */
+    for (int r = 1; r <= n; r++) {
+        for (int i = 0; i < s->cantidad_transiciones; i++) {
+            Transicion *t = &s->transiciones[i];
+
+            agregar_transicion(
+                nombre_copia(origen, s->nombre, r, t->estado_origen), 
+                t->simbolo_leido,
+                nombre_copia(origen, s->nombre, r, t->estado_destino),
+                t->simbolo_escrito,
+                t->movimiento
+            );
+        }
+    }
+        /* (c) unir el final de cada copia con el inicio de la siguiente */
+    for (int r = 1; r < n; r++) {
+        for (int i = 0; i < s->cantidad_finales; i++) {
+            conectar( nombre_copia(origen, s->nombre, r, s->finales[i]),
+                      nombre_copia(origen, s->nombre, r + 1, s->estado_inicial) );
+        }
+    }
+        /* (d) entrar: desde el origen al inicio de la copia 1 */
+    conectar( origen, nombre_copia(origen, s->nombre, 1, s->estado_inicial) );
+        /* (e) salir: desde cada final de la última copia al destino */
+    for (int i = 0; i < s->cantidad_finales; i++) {
+        conectar( nombre_copia(origen, s->nombre, n, s->finales[i]),
+                  destino );
+    }
+}
 
 int validar_alfabeto_subrutina(Subrutina *s) {
     int valida = 1;

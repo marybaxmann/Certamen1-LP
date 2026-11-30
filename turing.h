@@ -103,6 +103,7 @@ Subrutina *buscar_subrutina(char *nombre);
 void iniciar_subrutina(char *nombre, char *parametro);
 void terminar_subrutina(void);
 int estamos_en_subrutina(void);
+void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino);
 
 int validar_alfabeto_subrutina(Subrutina *s);
 int expandir_subrutina(Subrutina *s, int repeticiones);
