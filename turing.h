@@ -10,6 +10,7 @@
 #define MAX_SUBRUTINAS 20
 #define MAX_TRANSICIONES_SUBRUTINA 100
 #define MAX_MAQUINAS 10
+#define MAX_PASOS 10000
 
 typedef enum {
     MOV_IZQ,
@@ -62,10 +63,6 @@ typedef struct {
     int cantidad_finales;
 } Maquina;
 
-
-
-extern char cinta[TAM_CINTA][MAX_LARGO_SIMBOLO  ];
-extern int posicion_cabezal;
 
 extern Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
 extern int cantidad_subrutinas;

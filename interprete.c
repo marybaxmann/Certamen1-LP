@@ -2,8 +2,8 @@
 #include <string.h>
 #include "turing.h"
 
-char cinta[TAM_CINTA][MAX_LARGO_SIMBOLO];
-int posicion_cabezal = 0;
+static char cinta[TAM_CINTA][MAX_LARGO_SIMBOLO];
+static int posicion_cabezal = 0;
 
 void inicializar_cinta(const char *entrada) {
     /* Llenamos la cinta con blancos */
@@ -102,9 +102,27 @@ cinta[posicion_cabezal][largo - 2] = '\0';
         /* No cambia la posición */
     }
 }
+const char *nombre_movimiento(TipoMovimiento m) {
+    if (m == MOV_IZQ) {
+        return "IZQ";
+    } else if (m == MOV_DER) {
+        return "DER";
+    } else {
+        return "QUIETO";
+    }
+    
+}
+
 void ejecutar_maquina() {
 char *estado = obtener_estado_inicial();
+int pasos = 0;
     while (!es_estado_final(estado)) {
+        if (pasos >= MAX_PASOS) {
+            printf("ERROR: se alcanzó el límite de pasos (%d). Posible bucle infinito.\n", MAX_PASOS);
+            printf("Resultado: DETENIDA\n");
+            return;
+            
+        }
 
         /* Evita leer fuera de los límites de la cinta */
         if (posicion_cabezal < 0 || posicion_cabezal >= TAM_CINTA) {
@@ -128,22 +146,27 @@ char *estado = obtener_estado_inicial();
                 estado,
                 simbolo_actual
             );
+            printf("Resultado: RECHAZA\n");
 
             return;
         }
 
         printf(
-            "\nAplicando: %s, %s -> %s, %s\n",
+            "\nPaso %d: %s, %s -> %s, %s, %s\n",
+            pasos + 1,
             t->estado_origen,
             t->simbolo_leido,
             t->estado_destino,
-            t->simbolo_escrito
+            t->simbolo_escrito,
+            nombre_movimiento(t->movimiento)
         );
 
         ejecutar_transicion(t);
         estado = t->estado_destino;
+        pasos++;
 
-        printf("Estado actual: %s\n", estado);
+
+        printf("Estado actual: %s   Cabezal: celda %d\n", estado, posicion_cabezal);
         mostrar_cinta();
     }
 
@@ -151,4 +174,5 @@ char *estado = obtener_estado_inicial();
         "\nMaquina detenida en estado final: %s\n",
         estado
     );
+    printf("Resultado: ACEPTA\n");
 }
