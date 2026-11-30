@@ -9,7 +9,7 @@
 #define MAX_FINALES 100
 #define MAX_SUBRUTINAS 20
 #define MAX_TRANSICIONES_SUBRUTINA 100
-
+#define MAX_MAQUINAS 10
 
 typedef enum {
     MOV_IZQ,
@@ -72,7 +72,6 @@ extern int cantidad_subrutinas;
 
 extern Subrutina *subrutina_actual;
 extern int dentro_subrutina;
-extern int maquina_definida;
 
 
 void agregar_estado(char *nombre);
@@ -95,6 +94,10 @@ void definir_estado_inicial(char *nombre);
 char *obtener_estado_inicial(void);
 void agregar_estado_final(char *nombre);
 int es_estado_final(char *nombre);
+void iniciar_maquina(char *nombre);
+void terminar_maquina(void);
+int total_maquinas(void);
+void cargar_maquina(int i);
 
 void inicializar_cinta(const char *entrada);
 void mostrar_cinta();

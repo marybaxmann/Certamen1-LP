@@ -66,7 +66,7 @@ declaracion:
 maquina:
     MAQUINA ID LLAVE_IZQ
     {
-        maquina_definida = 1;
+        iniciar_maquina($2);
     }
     alfabeto
     estados
@@ -75,6 +75,9 @@ maquina:
     usos_opcionales
     transiciones
     LLAVE_DER
+    {
+        terminar_maquina();
+    }
 ;
 
 

@@ -3,9 +3,10 @@
 
 #include "turing.h"
 static Maquina maquina;
+static Maquina maquinas[MAX_MAQUINAS];
+static int cantidad_maquinas = 0;
 
 
-int maquina_definida = 0;
 
 
 void agregar_estado(char *nombre) {
@@ -26,6 +27,22 @@ void agregar_estado(char *nombre) {
 
         printf("Estado guardado: %s\n", nombre);
     }
+}
+void terminar_maquina(void) {
+    if (cantidad_maquinas < MAX_MAQUINAS) {
+        maquinas[cantidad_maquinas] = maquina;
+        /* poner la mesa (maquina) en la casilla libre del archivador */
+        /* sumar 1 al contador del archivador */
+        cantidad_maquinas++;
+    }
+}
+int total_maquinas(void) {
+    /* una línea: devolver el contador del archivador */
+    return cantidad_maquinas;
+}
+void cargar_maquina(int i) {
+    /* una línea: copiar la casilla i del archivador sobre la mesa */
+    maquina = maquinas[i];
 }
 
 int existe_estado(char *nombre) {
@@ -217,6 +234,12 @@ void definir_estado_inicial(char *nombre) {
 char *obtener_estado_inicial(void) {
     /* una línea: devolver (return) el campo estado_inicial de maquina */
     return maquina.estado_inicial;
+}
+void iniciar_maquina(char *nombre) {
+    Maquina vacia = {0};
+    maquina = vacia;
+    /* guardar "nombre" en el campo nombre de maquina */
+    maquina.nombre = nombre;
 }
 
 Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
