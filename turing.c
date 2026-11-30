@@ -135,6 +135,7 @@ void agregar_transicion(
         maquina.transiciones[maquina.cantidad_transiciones].estado_destino = estado_destino;
         maquina.transiciones[maquina.cantidad_transiciones].simbolo_escrito = simbolo_escrito;
         maquina.transiciones[maquina.cantidad_transiciones].movimiento = movimiento;
+        maquina.transiciones[maquina.cantidad_transiciones].nota = NULL; /* inicializar nota como NULL */
 
         printf(
             "Transicion guardada: %s, %s -> %s, %s, movimiento=%d\n",
@@ -287,7 +288,7 @@ char *nombre_copia(char *origen, char *subrutina, int copia, char *estado) {
     snprintf(texto, sizeof(texto), "%s_%s%d_%s", origen, subrutina, copia, estado);
     return strdup(texto);
 }
-void conectar(char *desde, char *hacia) {
+void conectar(char *desde, char *hacia, char *nota) {
     for (int i = 0; i < maquina.cantidad_simbolos; i++) {
         char *simbolo = maquina.simbolos[i];
 
@@ -299,7 +300,7 @@ void conectar(char *desde, char *hacia) {
                 simbolo
             ); registrar_error(); 
                 return;
-        }else {
+                }else {
             agregar_transicion(
                 strdup(desde),
                 simbolo,
@@ -307,18 +308,19 @@ void conectar(char *desde, char *hacia) {
                 simbolo,
                 MOV_QUIETO
             );
-
+            Transicion *t = buscar_transicion(desde, simbolo);
+            t->nota = nota;
         }
     }
 }
 void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
-    /* (a) crear los estados de cada copia */
+    /* crear los estados de cada copia */
     for (int r = 1; r <= n; r++) {
         for (int i = 0; i < s->cantidad_estados; i++) {
             agregar_estado( nombre_copia(origen, s->nombre, r, s->estados[i]) );
         }
     }
-        /* (b) copiar las transiciones de cada copia */
+        /* copiar las transiciones de cada copia */
     for (int r = 1; r <= n; r++) {
         for (int i = 0; i < s->cantidad_transiciones; i++) {
             Transicion *t = &s->transiciones[i];
@@ -332,19 +334,27 @@ void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
             );
         }
     }
-        /* (c) unir el final de cada copia con el inicio de la siguiente */
+    /* unir el final de cada copia con el inicio de la siguiente */
     for (int r = 1; r < n; r++) {
         for (int i = 0; i < s->cantidad_finales; i++) {
             conectar( nombre_copia(origen, s->nombre, r, s->finales[i]),
-                      nombre_copia(origen, s->nombre, r + 1, s->estado_inicial) );
+                      nombre_copia(origen, s->nombre, r + 1, s->estado_inicial), NULL );
         }
     }
-        /* (d) entrar: desde el origen al inicio de la copia 1 */
-    conectar( origen, nombre_copia(origen, s->nombre, 1, s->estado_inicial) );
-        /* (e) salir: desde cada final de la última copia al destino */
+
+    /* entrar: desde el origen al inicio de la copia 1 */
+    char entrada[100];                                                          
+ snprintf(entrada, sizeof(entrada), "entra a %s(%d)", s->nombre, n);           
+    conectar( origen, nombre_copia(origen, s->nombre, 1, s->estado_inicial), strdup(entrada) );  
+
+    /* salir: desde cada final de la última copia al destino */
+    char salida[100];                                                           
+    snprintf(salida, sizeof(salida), "sale de %s", s->nombre);                      
     for (int i = 0; i < s->cantidad_finales; i++) {
         conectar( nombre_copia(origen, s->nombre, n, s->finales[i]),
-                  destino );
+                  destino,
+                  strdup(salida)                             
+                );
     }
 }
 

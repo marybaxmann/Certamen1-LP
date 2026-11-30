@@ -25,6 +25,7 @@ typedef struct {
     char *estado_destino;
     char *simbolo_escrito;
     TipoMovimiento movimiento;
+    char *nota; /* para guardar la nota de la transición */
 } Transicion;
 
 

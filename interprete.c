@@ -213,7 +213,7 @@ int pasos = 0;
         }
 
         printf(
-            "\nPaso %d: %s, %s -> %s, %s, %s\n",
+            "\nPaso %d: %s, %s -> %s, %s, %s",
             pasos + 1,
             t->estado_origen,
             t->simbolo_leido,
@@ -221,6 +221,10 @@ int pasos = 0;
             t->simbolo_escrito,
             nombre_movimiento(t->movimiento)
         );
+        if (t->nota != NULL) {          
+            printf("   [%s]", t->nota);
+        }
+        printf("\n");
 
         ejecutar_transicion(t);
         estado = t->estado_destino;
