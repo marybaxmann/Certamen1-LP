@@ -2,22 +2,13 @@
 #include <string.h>
 
 #include "turing.h"
+static Maquina maquina;
 
-char *tabla_estados[MAX_ESTADOS];
-int cantidad_estados = 0;
-
-char *tabla_simbolos[MAX_SIMBOLOS];
-int cantidad_simbolos = 0;
-
-Transicion tabla_transiciones[MAX_TRANSICIONES];
-int cantidad_transiciones = 0;
-
-char *tabla_finales[MAX_FINALES];
-int cantidad_finales = 0;
 
 char *estado_actual = NULL;
 
 int maquina_definida = 0;
+
 
 void agregar_estado(char *nombre) {
     if (dentro_subrutina && subrutina_actual != NULL) {
@@ -31,9 +22,9 @@ void agregar_estado(char *nombre) {
         return;
     }
 
-    if (cantidad_estados < MAX_ESTADOS) {
-        tabla_estados[cantidad_estados] = nombre;
-        cantidad_estados++;
+    if (maquina.cantidad_estados < MAX_ESTADOS) {
+        maquina.estados[maquina.cantidad_estados] = nombre;
+        maquina.cantidad_estados++;
 
         printf("Estado guardado: %s\n", nombre);
     }
@@ -50,8 +41,8 @@ int existe_estado(char *nombre) {
         return 0;
     }
 
-    for (int i = 0; i < cantidad_estados; i++) {
-        if (strcmp(tabla_estados[i], nombre) == 0) {
+    for (int i = 0; i < maquina.cantidad_estados; i++) {
+        if (strcmp(maquina.estados[i], nombre) == 0) {
             return 1;
         }
     }
@@ -60,17 +51,17 @@ int existe_estado(char *nombre) {
 }
 
 void agregar_simbolo(char *simbolo) {
-    if (cantidad_simbolos < MAX_SIMBOLOS) {
-        tabla_simbolos[cantidad_simbolos] = simbolo;
-        cantidad_simbolos++;
+    if (maquina.cantidad_simbolos < MAX_SIMBOLOS) {
+        maquina.simbolos[maquina.cantidad_simbolos] = simbolo;
+        maquina.cantidad_simbolos++;
 
         printf("Simbolo guardado: %s\n", simbolo);
     }
 }
 
 int existe_simbolo(char *simbolo) {
-    for (int i = 0; i < cantidad_simbolos; i++) {
-        if (strcmp(tabla_simbolos[i], simbolo) == 0) {
+    for (int i = 0; i < maquina.cantidad_simbolos; i++) {
+        if (strcmp(maquina.simbolos[i], simbolo) == 0) {
             return 1;
         }
     }
@@ -115,12 +106,13 @@ void agregar_transicion(
         return;
     }
 
-    if (cantidad_transiciones < MAX_TRANSICIONES) {
-        tabla_transiciones[cantidad_transiciones].estado_origen = estado_origen;
-        tabla_transiciones[cantidad_transiciones].simbolo_leido = simbolo_leido;
-        tabla_transiciones[cantidad_transiciones].estado_destino = estado_destino;
-        tabla_transiciones[cantidad_transiciones].simbolo_escrito = simbolo_escrito;
-        tabla_transiciones[cantidad_transiciones].movimiento = movimiento;
+
+    if (maquina.cantidad_transiciones < MAX_TRANSICIONES) {
+        maquina.transiciones[maquina.cantidad_transiciones].estado_origen = estado_origen;
+        maquina.transiciones[maquina.cantidad_transiciones].simbolo_leido = simbolo_leido;
+        maquina.transiciones[maquina.cantidad_transiciones].estado_destino = estado_destino;
+        maquina.transiciones[maquina.cantidad_transiciones].simbolo_escrito = simbolo_escrito;
+        maquina.transiciones[maquina.cantidad_transiciones].movimiento = movimiento;
 
         printf(
             "Transicion guardada: %s, %s -> %s, %s, movimiento=%d\n",
@@ -131,7 +123,7 @@ void agregar_transicion(
             movimiento
         );
 
-        cantidad_transiciones++;
+        maquina.cantidad_transiciones++;
     }
 }
 int existe_transicion(char *estado, char *simbolo) {
@@ -160,10 +152,10 @@ int existe_transicion(char *estado, char *simbolo) {
         return 0;
     }
 
-    for (int i = 0; i < cantidad_transiciones; i++) {
+    for (int i = 0; i < maquina.cantidad_transiciones; i++) {
         if (
-            strcmp(tabla_transiciones[i].estado_origen, estado) == 0 &&
-            strcmp(tabla_transiciones[i].simbolo_leido, simbolo) == 0
+            strcmp(maquina.transiciones[i].estado_origen, estado) == 0 &&
+            strcmp(maquina.transiciones[i].simbolo_leido, simbolo) == 0
         ) {
             return 1;
         }
@@ -173,12 +165,12 @@ int existe_transicion(char *estado, char *simbolo) {
 }
 
 Transicion *buscar_transicion(char *estado, char *simbolo) {
-    for (int i = 0; i < cantidad_transiciones; i++) {
+    for (int i = 0; i < maquina.cantidad_transiciones; i++) {
         if (
-            strcmp(tabla_transiciones[i].estado_origen, estado) == 0 &&
-            strcmp(tabla_transiciones[i].simbolo_leido, simbolo) == 0
+            strcmp(maquina.transiciones[i].estado_origen, estado) == 0 &&
+            strcmp(maquina.transiciones[i].simbolo_leido, simbolo) == 0
         ) {
-            return &tabla_transiciones[i];
+            return &maquina.transiciones[i];
         }
     }
 
@@ -203,15 +195,15 @@ void agregar_estado_final(char *nombre) {
         return;
     }
 
-    if (cantidad_finales < MAX_FINALES) {
-        tabla_finales[cantidad_finales] = nombre;
-        cantidad_finales++;
+    if (maquina.cantidad_finales < MAX_FINALES) {
+        maquina.finales[maquina.cantidad_finales] = nombre;
+        maquina.cantidad_finales++;
     }
 }
 
 int es_estado_final(char *nombre) {
-    for (int i = 0; i < cantidad_finales; i++) {
-        if (strcmp(tabla_finales[i], nombre) == 0) {
+    for (int i = 0; i < maquina.cantidad_finales; i++) {
+        if (strcmp(maquina.finales[i], nombre) == 0) {
             return 1;
         }
     }
@@ -393,9 +385,9 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
                 s->estado_inicial
             );
 
-            for (int j = 0; j < cantidad_simbolos; j++) {
+            for (int j = 0; j < maquina.cantidad_simbolos; j++) {
 
-                char *simbolo = tabla_simbolos[j];
+                char *simbolo = maquina.simbolos[j];
 
                 if (existe_transicion(final_actual, simbolo)) {
                     printf(
@@ -433,9 +425,9 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
             s->finales[f]
         );
 
-        for (int j = 0; j < cantidad_simbolos; j++) {
+        for (int j = 0; j < maquina.cantidad_simbolos; j++) {
 
-            char *simbolo = tabla_simbolos[j];
+            char *simbolo = maquina.simbolos[j];
 
             if (existe_transicion(ultimo_final, simbolo)) {
                 printf(

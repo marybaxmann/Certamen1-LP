@@ -53,7 +53,7 @@ typedef struct {
 
     char *estados[MAX_ESTADOS];
     int cantidad_estados;
-    char *transiciones[MAX_TRANSICIONES];
+    Transicion transiciones[MAX_TRANSICIONES];
     int cantidad_transiciones;
 
     char *estado_inicial;
@@ -62,17 +62,7 @@ typedef struct {
     int cantidad_finales;
 } Maquina;
 
-extern char *tabla_estados[MAX_ESTADOS];
-extern int cantidad_estados;
 
-extern char *tabla_simbolos[MAX_SIMBOLOS];
-extern int cantidad_simbolos;
-
-extern Transicion tabla_transiciones[MAX_TRANSICIONES];
-extern int cantidad_transiciones;
-
-extern char *tabla_finales[MAX_FINALES];
-extern int cantidad_finales;
 
 extern char *estado_actual;
 
