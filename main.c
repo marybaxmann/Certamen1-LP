@@ -5,7 +5,10 @@ int yyparse();
 
 int main(int argc, char *argv[]) {
     int resultado = yyparse();
-
+    if ( total_errores() > 0 ) {
+        printf("Se encontraron errores semanticos. No se ejecuta la maquina. Total: %d\n", total_errores());
+        return 1;
+    }
     if (resultado == 0) {
         const char *entrada = (argc > 1) ? argv[1] : "000";
 

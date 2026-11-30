@@ -133,7 +133,7 @@ uso_subrutina:
             printf(
                 "ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n",
                 $2
-            );
+            ); registrar_error(); 
         } else {
             printf("Subrutina encontrada para uso: %s\n", $2);
 
@@ -151,7 +151,7 @@ uso_subrutina:
             printf(
                 "ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n",
                 $2
-            );
+            ); registrar_error(); 
         } else {
             printf(
                 "Subrutina encontrada para uso: %s(%d)\n",
@@ -188,6 +188,7 @@ alfabeto:
  {
         if (!existe_simbolo("'_'")) {
             printf("ERROR SEMANTICO: el alfabeto debe incluir el simbolo blanco '_'.\n");
+            registrar_error();
         }
     }
 ; /* Un alfabeto tiene la palabra reservada alfabeto, luego {, una lista de símbolos y }.*/
@@ -230,7 +231,7 @@ lista_estados:
             printf(
                 "ERROR SEMANTICO: el estado final '%s' no fue declarado.\n",
                 $1
-            );
+            ); registrar_error(); 
         }
     }
     |
@@ -243,7 +244,7 @@ lista_estados:
             printf(
                 "ERROR SEMANTICO: el estado final '%s' no fue declarado.\n",
                 $3
-            );
+            ); registrar_error(); 
         }
     }
 ;
@@ -270,7 +271,7 @@ inicial:
             printf(
                 "ERROR SEMANTICO: el estado inicial '%s' no fue declarado.\n",
                 $3
-            );
+            ); registrar_error(); 
         }
     }
 ;
@@ -298,7 +299,7 @@ transicion:
             printf(
                 "ERROR SEMANTICO: el estado origen '%s' no fue declarado.\n",
                 $1
-            );
+            ); registrar_error(); 
             valida = 0;
         }
 
@@ -306,7 +307,7 @@ transicion:
             printf(
                 "ERROR SEMANTICO: el estado destino '%s' no fue declarado.\n",
                 $5
-            );
+            ); registrar_error(); 
             valida = 0;
         }
 
@@ -315,7 +316,7 @@ transicion:
                 printf(
                     "ERROR SEMANTICO: el simbolo leido %s no pertenece al alfabeto.\n",
                     $3
-                );
+                ); registrar_error(); 
                 valida = 0;
             }
 
@@ -323,7 +324,7 @@ transicion:
                 printf(
                     "ERROR SEMANTICO: el simbolo escrito %s no pertenece al alfabeto.\n",
                     $7
-                );
+                ); registrar_error(); 
                 valida = 0;
             }
         }
@@ -333,7 +334,7 @@ transicion:
                 "ERROR SEMANTICO: ya existe una transicion para (%s, %s).\n",
                 $1,
                 $3
-            );
+            ); registrar_error(); 
             valida = 0;
         }
 

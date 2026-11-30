@@ -72,7 +72,8 @@ extern int cantidad_subrutinas;
 
 extern Subrutina *subrutina_actual;
 extern int dentro_subrutina;
-
+void registrar_error(void);
+int total_errores(void);
 
 void agregar_estado(char *nombre);
 int existe_estado(char *nombre);

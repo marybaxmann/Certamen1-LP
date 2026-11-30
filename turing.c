@@ -5,9 +5,15 @@
 static Maquina maquina;
 static Maquina maquinas[MAX_MAQUINAS];
 static int cantidad_maquinas = 0;
+static int errores_semanticos = 0;
 
 
-
+void registrar_error(void) {
+    errores_semanticos++;
+}   
+int total_errores(void) {
+    return errores_semanticos;
+}
 
 void agregar_estado(char *nombre) {
     if (dentro_subrutina && subrutina_actual != NULL) {
@@ -284,7 +290,7 @@ int validar_alfabeto_subrutina(Subrutina *s) {
                 "que no pertenece al alfabeto de la maquina.\n",
                 s->nombre,
                 t->simbolo_leido
-            );
+            ); registrar_error(); 
 
             valida = 0;
         }
@@ -295,7 +301,7 @@ int validar_alfabeto_subrutina(Subrutina *s) {
                 "que no pertenece al alfabeto de la maquina.\n",
                 s->nombre,
                 t->simbolo_escrito
-            );
+            ); registrar_error(); 
 
             valida = 0;
         }
@@ -307,7 +313,7 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
     if (repeticiones <= 0) {
         printf(
             "ERROR SEMANTICO: la cantidad de repeticiones debe ser mayor que 0.\n"
-        );
+        ); registrar_error(); 
         return 0;
     }
 
@@ -385,7 +391,7 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
                     "ERROR SEMANTICO: colision al expandir (%s, %s).\n",
                     origen,
                     original->simbolo_leido
-                );
+                ); registrar_error(); 
                 return 0;
             }
         }
@@ -427,7 +433,7 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
                         "porque ya existe una transicion.\n",
                         final_actual,
                         simbolo
-                    );
+                    ); registrar_error(); 
 
                     return 0;
                 }
@@ -467,7 +473,7 @@ int expandir_subrutina(Subrutina *s, int repeticiones) {
                     "con la maquina porque ya existe una transicion.\n",
                     ultimo_final,
                     simbolo
-                );
+                ); registrar_error(); 
 
                 return 0;
             }
