@@ -282,6 +282,35 @@ Subrutina *buscar_subrutina(char *nombre) {
 
     return NULL;
 }
+char *nombre_copia(char *origen, char *subrutina, int copia, char *estado) {
+    char texto[200];
+    snprintf(texto, sizeof(texto), "%s_%s%d_%s", origen, subrutina, copia, estado);
+    return strdup(texto);
+}
+void conectar(char *desde, char *hacia) {
+    for (int i = 0; i < maquina.cantidad_simbolos; i++) {
+        char *simbolo = maquina.simbolos[i];
+
+        if (existe_transicion(desde, simbolo)) {
+            printf(
+                "ERROR SEMANTICO: no se puede conectar (%s, %s) "
+                "porque ya existe una transicion.\n",
+                desde,
+                simbolo
+            ); registrar_error(); 
+                return;
+        }else {
+            agregar_transicion(
+                strdup(desde),
+                simbolo,
+                strdup(hacia),
+                simbolo,
+                MOV_QUIETO
+            );
+
+        }
+    }
+}
 
 int validar_alfabeto_subrutina(Subrutina *s) {
     int valida = 1;
