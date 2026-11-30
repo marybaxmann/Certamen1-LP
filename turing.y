@@ -334,6 +334,18 @@ transicion:
             agregar_transicion($1, $3, $5, $7, $9);
         }
     }
+    |
+    ID FLECHA ID PARENTESIS_IZQ NUMERO PARENTESIS_DER FLECHA ID PUNTO_COMA
+    {
+        Subrutina *s = buscar_subrutina($3);
+
+        if (s == NULL) {
+            printf("ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n", $3);
+            registrar_error();
+        } else {
+            insertar_subrutina(s, $5, $1, $8);
+        }
+    }
 ;
 
 
