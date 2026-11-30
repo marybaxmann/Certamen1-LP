@@ -85,10 +85,7 @@ maquina:
 subrutina:
     SUBRUTINA ID LLAVE_IZQ
     {
-        agregar_subrutina($2, NULL);
-
-        subrutina_actual = buscar_subrutina($2);
-        dentro_subrutina = 1;
+        iniciar_subrutina($2, NULL);
     }
     estados
     inicial
@@ -96,17 +93,13 @@ subrutina:
     transiciones
     LLAVE_DER
     {
-        dentro_subrutina = 0;
-        subrutina_actual = NULL;
+        terminar_subrutina();
     }
     |
     SUBRUTINA ID PARENTESIS_IZQ ID PARENTESIS_DER
     LLAVE_IZQ
     {
-        agregar_subrutina($2, $4);
-
-        subrutina_actual = buscar_subrutina($2);
-        dentro_subrutina = 1;
+        iniciar_subrutina($2, $4);
     }
     estados
     inicial
@@ -114,8 +107,7 @@ subrutina:
     transiciones
     LLAVE_DER
     {
-        dentro_subrutina = 0;
-        subrutina_actual = NULL;
+        terminar_subrutina();
     }
 ;
 
@@ -254,8 +246,8 @@ inicial:
     {
         if (existe_estado($3)) {
 
-            if (dentro_subrutina && subrutina_actual != NULL) {
-                subrutina_actual->estado_inicial = $3;
+            if (estamos_en_subrutina()) {
+                definir_estado_inicial($3);
 
                 printf(
                     "Estado inicial de subrutina valido: %s\n",
@@ -311,7 +303,7 @@ transicion:
             valida = 0;
         }
 
-        if (!dentro_subrutina) {
+        if (!estamos_en_subrutina()) {
             if (!existe_simbolo($3)) {
                 printf(
                     "ERROR SEMANTICO: el simbolo leido %s no pertenece al alfabeto.\n",

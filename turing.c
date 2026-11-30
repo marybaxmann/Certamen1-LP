@@ -6,7 +6,8 @@ static Maquina maquina;
 static Maquina maquinas[MAX_MAQUINAS];
 static int cantidad_maquinas = 0;
 static int errores_semanticos = 0;
-
+static Subrutina *subrutina_actual = NULL;
+static int dentro_subrutina = 0;
 
 void registrar_error(void) {
     errores_semanticos++;
@@ -235,7 +236,12 @@ int es_estado_final(char *nombre) {
     return 0;
 }
 void definir_estado_inicial(char *nombre) {
-    maquina.estado_inicial = nombre;
+    if (dentro_subrutina && subrutina_actual != NULL) {
+        subrutina_actual->estado_inicial = nombre;
+        /* guardar nombre en el estado_inicial de la subrutina */
+    } else {
+        maquina.estado_inicial = nombre;
+    }
 }
 char *obtener_estado_inicial(void) {
     /* una línea: devolver (return) el campo estado_inicial de maquina */
@@ -248,8 +254,9 @@ void iniciar_maquina(char *nombre) {
     maquina.nombre = nombre;
 }
 
-Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
-int cantidad_subrutinas = 0;
+static Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
+static int cantidad_subrutinas = 0;
+
 
 void agregar_subrutina(char *nombre, char *parametro) {
     if (cantidad_subrutinas < MAX_SUBRUTINAS) {
@@ -276,8 +283,6 @@ Subrutina *buscar_subrutina(char *nombre) {
     return NULL;
 }
 
-Subrutina *subrutina_actual = NULL;
-int dentro_subrutina = 0;
 int validar_alfabeto_subrutina(Subrutina *s) {
     int valida = 1;
 
@@ -309,6 +314,21 @@ int validar_alfabeto_subrutina(Subrutina *s) {
 
     return valida;
 }
+
+void iniciar_subrutina(char *nombre, char *parametro) {
+    agregar_subrutina(nombre, parametro);
+    subrutina_actual = buscar_subrutina(nombre);
+    dentro_subrutina = 1;
+}
+
+void terminar_subrutina(void) {
+    dentro_subrutina = 0;
+    subrutina_actual = NULL;
+}
+int estamos_en_subrutina(void) {
+    return dentro_subrutina;
+}
+
 int expandir_subrutina(Subrutina *s, int repeticiones) {
     if (repeticiones <= 0) {
         printf(

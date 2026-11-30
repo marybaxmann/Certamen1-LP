@@ -63,12 +63,6 @@ typedef struct {
     int cantidad_finales;
 } Maquina;
 
-
-extern Subrutina tabla_subrutinas[MAX_SUBRUTINAS];
-extern int cantidad_subrutinas;
-
-extern Subrutina *subrutina_actual;
-extern int dentro_subrutina;
 void registrar_error(void);
 int total_errores(void);
 
@@ -106,6 +100,9 @@ void ejecutar_transicion(Transicion *t);
 void ejecutar_maquina();
 void agregar_subrutina(char *nombre, char *parametro);
 Subrutina *buscar_subrutina(char *nombre);
+void iniciar_subrutina(char *nombre, char *parametro);
+void terminar_subrutina(void);
+int estamos_en_subrutina(void);
 
 int validar_alfabeto_subrutina(Subrutina *s);
 int expandir_subrutina(Subrutina *s, int repeticiones);
