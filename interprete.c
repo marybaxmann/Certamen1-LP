@@ -1,13 +1,17 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "turing.h"
+typedef char Celda[MAX_LARGO_SIMBOLO];
 
-static char cinta[TAM_CINTA][MAX_LARGO_SIMBOLO];
-static int posicion_cabezal = 0;
+static Celda *cinta = NULL;
+static int capacidad = 0;static int posicion_cabezal = 0;
 
 void inicializar_cinta(const char *entrada) {
     /* Llenamos la cinta con blancos */
-    for (int i = 0; i < TAM_CINTA; i++) {
+    capacidad = TAM_CINTA;
+    cinta = realloc(cinta, capacidad * sizeof(Celda));
+    for (int i = 0; i < capacidad; i++) {
         strcpy(cinta[i], "_");
     }
 
@@ -17,7 +21,7 @@ void inicializar_cinta(const char *entrada) {
     if (strchr(entrada, ',') != NULL) {
         const char *inicio = entrada;
 
-        while (*inicio != '\0' && i < TAM_CINTA) {
+        while (*inicio != '\0' && i < capacidad) {
             const char *fin = strchr(inicio, ',');
             size_t largo = fin ? (size_t)(fin - inicio) : strlen(inicio);
 
@@ -39,7 +43,7 @@ void inicializar_cinta(const char *entrada) {
 
     } else {
         /* Entrada tradicional: un caracter por celda */
-        while (entrada[i] != '\0' && i < TAM_CINTA) {
+        while (entrada[i] != '\0' && i < capacidad) {
             cinta[i][0] = entrada[i];
             cinta[i][1] = '\0';
             i++;
@@ -49,7 +53,7 @@ void inicializar_cinta(const char *entrada) {
     posicion_cabezal = 0;
 }
 int ultima_celda_usada(void) {
-    for (int i = TAM_CINTA - 1; i >= 0; i--) {
+    for (int i = capacidad - 1; i >= 0; i--) {
         /* si la celda i NO es "_", devolver i */
         if (strcmp(cinta[i], "_") != 0) {
             return i;
@@ -95,6 +99,23 @@ void convertir_simbolo(
     );
 }
 
+void agrandar_a_la_derecha(void) {
+    capacidad++;
+    cinta = realloc(cinta, capacidad * sizeof(Celda));
+    strcpy(cinta[capacidad - 1], "_");
+    /* 1. sumar 1 a capacidad */
+    /* 2. pedir la repisa nueva: la misma línea de realloc que está en inicializar_cinta */
+    /* 3. poner "_" en el último casillero */
+}
+void agrandar_a_la_izquierda(void) {
+    capacidad++;
+    cinta = realloc(cinta, capacidad * sizeof(Celda));
+    memmove(cinta + 1, cinta, (capacidad - 1) * sizeof(Celda));
+    strcpy(cinta[0], "_");
+    posicion_cabezal++;
+
+}
+
 void ejecutar_transicion(Transicion *t) {
     /* 1. Escribir el nuevo símbolo en la cinta */
     size_t largo = strlen(t->simbolo_escrito);
@@ -123,6 +144,13 @@ cinta[posicion_cabezal][largo - 2] = '\0';
     else if (t->movimiento == MOV_QUIETO) {
         /* No cambia la posición */
     }
+
+    /* Si el cabezal se salió de la cinta, la cinta crece */
+    if (posicion_cabezal < 0) {
+        agrandar_a_la_izquierda();
+    } else if (posicion_cabezal >= capacidad) {
+        agrandar_a_la_derecha();
+    }
 }
 const char *nombre_movimiento(TipoMovimiento m) {
     if (m == MOV_IZQ) {
@@ -147,6 +175,7 @@ int cinta_valida(void) {
     }
     return 1;   /* revisó todas las celdas y estaban bien */
 }
+
 void ejecutar_maquina() {
 char *estado = obtener_estado_inicial();
 int pasos = 0;
@@ -160,12 +189,6 @@ int pasos = 0;
             printf("Resultado: DETENIDA\n");
             return;
             
-        }
-
-        /* Evita leer fuera de los límites de la cinta */
-        if (posicion_cabezal < 0 || posicion_cabezal >= TAM_CINTA) {
-            printf("ERROR: el cabezal salio de los limites de la cinta.\n");
-            return;
         }
 
         char simbolo_actual[MAX_LARGO_SIMBOLO + 2];
