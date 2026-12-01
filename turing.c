@@ -290,6 +290,8 @@ void conectar(char *desde, char *hacia, char *nota) {
     }
 }
 void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
+    int estados_antes = maquina.cantidad_estados;
+    int transiciones_antes = maquina.cantidad_transiciones;
     /* crear los estados de cada copia */
     for (int r = 1; r <= n; r++) {
         for (int i = 0; i < s->cantidad_estados; i++) {
@@ -331,6 +333,11 @@ void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
                   destino,
                   strdup(salida)                             
                 );
+        printf("Subrutina %s(%d): %d estados y %d transiciones nuevas\n",
+           s->nombre,
+           n,
+           maquina.cantidad_estados - estados_antes,
+           maquina.cantidad_transiciones - transiciones_antes);
     }
 }
 
