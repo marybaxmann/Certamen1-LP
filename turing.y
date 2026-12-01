@@ -269,7 +269,10 @@ transicion:
         } else if ($5 < 1) {
             printf("ERROR SEMANTICO: la subrutina '%s' debe repetirse al menos 1 vez.\n", $3);
             registrar_error();
-        } else {
+        }
+            else if (estamos_en_subrutina()) {
+            registrar_llamada($1, $3, $5, $8);
+            }else {
             if (validar_alfabeto_subrutina(s)) {
                 insertar_subrutina(s, $5, $1, $8);
             }
@@ -286,6 +289,8 @@ transicion:
         } else if (s->parametro != NULL) {
             printf("ERROR SEMANTICO: la subrutina '%s' necesita un numero entre parentesis.\n", $3);
             registrar_error();
+        } else if (estamos_en_subrutina()) {
+            registrar_llamada($1, $3, 1, $7);
         } else {
             if (validar_alfabeto_subrutina(s)) {
                 insertar_subrutina(s, 1, $1, $7);

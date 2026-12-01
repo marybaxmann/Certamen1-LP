@@ -11,6 +11,7 @@
 #define MAX_TRANSICIONES_SUBRUTINA 100
 #define MAX_MAQUINAS 10
 #define MAX_PASOS 10000
+#define MAX_LLAMADAS 20
 
 typedef enum {
     MOV_IZQ,
@@ -18,6 +19,12 @@ typedef enum {
     MOV_QUIETO
 } TipoMovimiento;
 
+typedef struct {
+    char *origen;
+    char*subrutina;
+    int veces;
+    char *destino;
+} Llamada;
 
 typedef struct {
     char *estado_origen;
@@ -46,6 +53,8 @@ typedef struct {
 
     Transicion transiciones[MAX_TRANSICIONES_SUBRUTINA];
     int cantidad_transiciones;
+    Llamada llamadas[MAX_LLAMADAS];
+    int cantidad_llamadas;
 } Subrutina;
 
 typedef struct {
@@ -109,5 +118,6 @@ void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino);
 int validar_alfabeto_subrutina(Subrutina *s);
 void mostrar_maquina(void);
 const char *nombre_movimiento(TipoMovimiento m);
+void registrar_llamada(char *origen, char *subrutina, int veces, char *destino);
 
 #endif

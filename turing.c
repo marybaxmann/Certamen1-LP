@@ -312,6 +312,20 @@ void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino) {
             );
         }
     }
+    /* insertar las llamadas que la subrutina tiene anotadas (recursion) */
+    for (int r = 1; r <= n; r++) {
+        for (int i = 0; i < s->cantidad_llamadas; i++) {
+            Llamada *ll = &s->llamadas[i];
+            Subrutina *otra = buscar_subrutina(ll->subrutina);
+
+            if (validar_alfabeto_subrutina(otra)) {
+                insertar_subrutina(otra,
+                                   ll->veces,
+                                   nombre_copia(origen, s->nombre, r, ll->origen),
+                                   nombre_copia(origen, s->nombre, r, ll->destino));
+            }
+        }
+    }
     /* unir el final de cada copia con el inicio de la siguiente */
     for (int r = 1; r < n; r++) {
         for (int i = 0; i < s->cantidad_finales; i++) {
@@ -405,6 +419,22 @@ void mostrar_maquina(void) {
                t->estado_destino,
                t->simbolo_escrito,
                nombre_movimiento(t->movimiento));
+    }
+}
+void registrar_llamada(char *origen, char *subrutina, int veces, char *destino) {
+    /* una subrutina no puede llamarse a si misma: la recursion nunca terminaria */
+    if (strcmp(subrutina, subrutina_actual->nombre) == 0) {
+        printf("ERROR SEMANTICO: la subrutina '%s' no puede llamarse a si misma.\n", subrutina);
+        registrar_error();
+    } else if (subrutina_actual->cantidad_llamadas < MAX_LLAMADAS) {
+        int i = subrutina_actual->cantidad_llamadas;
+
+        subrutina_actual->llamadas[i].origen = origen;
+        subrutina_actual->llamadas[i].subrutina = subrutina;
+        subrutina_actual->llamadas[i].veces = veces;
+        subrutina_actual->llamadas[i].destino = destino;
+
+        subrutina_actual->cantidad_llamadas++;
     }
 }
 
