@@ -3,6 +3,7 @@
 #include "turing.tab.h" /*Es un archivo generado por Bison que contiene las definiciones de tokens para que Flex y Bison compartan los mismos nombres. */
 #include <string.h>
 #include <stdlib.h>
+#include "turing.h"
 %}
 
 %%
@@ -108,6 +109,7 @@
 
 . {
     printf("ERROR LEXICO: caracter no reconocido: %s\n", yytext);
+    registrar_error();
 }
 
 %%

@@ -17,6 +17,11 @@ int total_errores(void) {
 }
 
 void agregar_estado(char *nombre) {
+    if (existe_estado(nombre)) {
+        printf("ERROR SEMANTICO: el estado '%s' esta declarado dos veces.\n", nombre);
+        registrar_error();
+        return;
+    }
     if (dentro_subrutina && subrutina_actual != NULL) {
         if (subrutina_actual->cantidad_estados < MAX_ESTADOS) {
             subrutina_actual->estados[subrutina_actual->cantidad_estados] = nombre;
@@ -72,6 +77,11 @@ int existe_estado(char *nombre) {
 }
 
 void agregar_simbolo(char *simbolo) {
+    if (existe_simbolo(simbolo)) {
+        printf("ERROR SEMANTICO: el simbolo %s esta declarado dos veces.\n", simbolo);
+        registrar_error();
+        return;
+    }
     if (maquina.cantidad_simbolos < MAX_SIMBOLOS) {
         maquina.simbolos[maquina.cantidad_simbolos] = simbolo;
         maquina.cantidad_simbolos++;
