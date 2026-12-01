@@ -279,7 +279,9 @@ transicion:
             printf("ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n", $3);
             registrar_error();
         } else {
-            insertar_subrutina(s, $5, $1, $8);
+            if (validar_alfabeto_subrutina(s)) {
+                insertar_subrutina(s, $5, $1, $8);
+            }
         }
     }
 ;
