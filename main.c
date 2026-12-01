@@ -6,7 +6,8 @@ int yyparse();
 int main(int argc, char *argv[]) {
     int resultado = yyparse();
     if ( total_errores() > 0 ) {
-        printf("Se encontraron errores semanticos. No se ejecuta la maquina. Total: %d\n", total_errores());
+        /* el contador junta errores lexicos (caracter raro) y semanticos, por eso no dice solo "semanticos" */
+        printf("Se encontraron errores (lexicos o semanticos). No se ejecuta la maquina. Total: %d\n", total_errores());
         return 1;
     }
     if (resultado == 0) {
