@@ -22,7 +22,6 @@ void agregar_estado(char *nombre) {
             subrutina_actual->estados[subrutina_actual->cantidad_estados] = nombre;
             subrutina_actual->cantidad_estados++;
 
-            printf("Estado de subrutina guardado: %s\n", nombre);
         }
 
         return;
@@ -32,7 +31,7 @@ void agregar_estado(char *nombre) {
         maquina.estados[maquina.cantidad_estados] = nombre;
         maquina.cantidad_estados++;
 
-        printf("Estado guardado: %s\n", nombre);
+       
     }
 }
 void terminar_maquina(void) {
@@ -77,7 +76,7 @@ void agregar_simbolo(char *simbolo) {
         maquina.simbolos[maquina.cantidad_simbolos] = simbolo;
         maquina.cantidad_simbolos++;
 
-        printf("Simbolo guardado: %s\n", simbolo);
+   
     }
 }
 
@@ -113,18 +112,7 @@ void agregar_transicion(
             subrutina_actual->transiciones[i].movimiento = movimiento;
 
             subrutina_actual->cantidad_transiciones++;
-
-            printf(
-                "Transicion de subrutina guardada: "
-                "%s, %s -> %s, %s, movimiento=%d\n",
-                estado_origen,
-                simbolo_leido,
-                estado_destino,
-                simbolo_escrito,
-                movimiento
-            );
         }
-
         return;
     }
 
@@ -137,14 +125,7 @@ void agregar_transicion(
         maquina.transiciones[maquina.cantidad_transiciones].movimiento = movimiento;
         maquina.transiciones[maquina.cantidad_transiciones].nota = NULL; /* inicializar nota como NULL */
 
-        printf(
-            "Transicion guardada: %s, %s -> %s, %s, movimiento=%d\n",
-            estado_origen,
-            simbolo_leido,
-            estado_destino,
-            simbolo_escrito,
-            movimiento
-        );
+
 
         maquina.cantidad_transiciones++;
     }
@@ -212,10 +193,6 @@ void agregar_estado_final(char *nombre) {
 
             subrutina_actual->cantidad_finales++;
 
-            printf(
-                "Estado final de subrutina guardado: %s\n",
-                nombre
-            );
         }
 
         return;
@@ -269,7 +246,6 @@ void agregar_subrutina(char *nombre, char *parametro) {
         tabla_subrutinas[cantidad_subrutinas].cantidad_finales = 0;
         tabla_subrutinas[cantidad_subrutinas].cantidad_transiciones = 0;
 
-        printf("Subrutina guardada: %s\n", nombre);
 
         cantidad_subrutinas++;
     }
@@ -402,5 +378,26 @@ void terminar_subrutina(void) {
 }
 int estamos_en_subrutina(void) {
     return dentro_subrutina;
+}
+void mostrar_maquina(void) {
+    printf("Nombre: %s\n", maquina.nombre);
+    printf("Estado inicial: %s\n", maquina.estado_inicial);
+
+    printf("Estados finales:");
+    for (int i = 0; i < maquina.cantidad_finales; i++) {
+        printf(" %s", maquina.finales[i]);
+    }
+    printf("\n");
+
+    printf("Transiciones:\n");
+    for (int i = 0; i < maquina.cantidad_transiciones; i++) {
+        Transicion *t = &maquina.transiciones[i];
+        printf("  (%s, %s) -> (%s, %s, %s)\n",
+               t->estado_origen,
+               t->simbolo_leido,
+               t->estado_destino,
+               t->simbolo_escrito,
+               nombre_movimiento(t->movimiento));
+    }
 }
 

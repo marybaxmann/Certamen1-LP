@@ -154,7 +154,6 @@ lista_estados:
     {
         if (existe_estado($1)) {
             agregar_estado_final($1);
-            printf("Estado final valido: %s\n", $1);
         } else {
             printf(
                 "ERROR SEMANTICO: el estado final '%s' no fue declarado.\n",
@@ -167,7 +166,6 @@ lista_estados:
     {
         if (existe_estado($3)) {
             agregar_estado_final($3);
-            printf("Estado final valido: %s\n", $3);
         } else {
             printf(
                 "ERROR SEMANTICO: el estado final '%s' no fue declarado.\n",
@@ -180,21 +178,8 @@ lista_estados:
 inicial:
     INICIAL DOS_PUNTOS ID PUNTO_COMA
     {
-        if (existe_estado($3)) {
-
-            if (estamos_en_subrutina()) {
-                definir_estado_inicial($3);
-
-                printf(
-                    "Estado inicial de subrutina valido: %s\n",
-                    $3
-                );
-            } else {
-                definir_estado_inicial($3);
-
-                printf("Estado inicial valido: %s\n", $3);
-            }
-
+if (existe_estado($3)) {
+            definir_estado_inicial($3);
         } else {
             printf(
                 "ERROR SEMANTICO: el estado inicial '%s' no fue declarado.\n",

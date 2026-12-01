@@ -16,6 +16,7 @@ int main(int argc, char *argv[]) {
             /* poner la máquina i sobre la mesa */
             cargar_maquina(i);
             printf("\n=== Maquina %d ===\n", i + 1);
+            mostrar_maquina();
 
             inicializar_cinta(entrada);
 

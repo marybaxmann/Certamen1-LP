@@ -107,5 +107,7 @@ int estamos_en_subrutina(void);
 void insertar_subrutina(Subrutina *s, int n, char *origen, char *destino);
 
 int validar_alfabeto_subrutina(Subrutina *s);
+void mostrar_maquina(void);
+const char *nombre_movimiento(TipoMovimiento m);
 
 #endif
