@@ -72,7 +72,6 @@ maquina:
     estados
     inicial
     finales
-    usos_opcionales
     transiciones
     LLAVE_DER
     {
@@ -111,69 +110,6 @@ subrutina:
     }
 ;
 
-
-/* Invocación de una subrutina sin parámetros.
-   Ejemplo:
-   usa mover();
-*/
-uso_subrutina:
-    USA ID PARENTESIS_IZQ PARENTESIS_DER PUNTO_COMA
-    {
-        Subrutina *s = buscar_subrutina($2);
-
-        if (s == NULL) {
-            printf(
-                "ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n",
-                $2
-            ); registrar_error(); 
-        } else {
-            printf("Subrutina encontrada para uso: %s\n", $2);
-
-            if (validar_alfabeto_subrutina(s)) {
-                expandir_subrutina(s,1);
-            }
-        }
-    }
-    |
-    USA ID PARENTESIS_IZQ NUMERO PARENTESIS_DER PUNTO_COMA
-     {
-        Subrutina *s = buscar_subrutina($2);
-
-        if (s == NULL) {
-            printf(
-                "ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n",
-                $2
-            ); registrar_error(); 
-        } else {
-            printf(
-                "Subrutina encontrada para uso: %s(%d)\n",
-                $2,
-                $4
-            );
-
-            if (validar_alfabeto_subrutina(s)) {
-                expandir_subrutina(s, $4);
-            }
-        }
-     }
-;
-
-
-/* Una lista contiene una o más invocaciones de subrutinas. */
-lista_usos:
-    uso_subrutina
-    |
-    lista_usos uso_subrutina
-;
-
-/* Una máquina puede no utilizar subrutinas,
-   o puede contener una lista de invocaciones.
-   %empty esta producción también puede no consumir ningún token. */
-usos_opcionales:
-    %empty
-    |
-    lista_usos
-;
 
 alfabeto:
     ALFABETO LLAVE_IZQ lista_simbolos LLAVE_DER

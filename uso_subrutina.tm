@@ -11,13 +11,12 @@ subrutina mover(n) {
 maquina A {
     alfabeto { '0', '_' }
 
-    estados { q0, qA }
+    estados { q0, q1, qA }
     inicial: q0;
     finales: { qA };
 
-    usa mover(3);
-
     transiciones {
-        q0, '_' -> qA, '_', QUIETO;
+        q0 -> mover(3) -> q1;
+        q1, '_' -> qA, '_', QUIETO;
     }
 }
