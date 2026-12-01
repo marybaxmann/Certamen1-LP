@@ -263,9 +263,32 @@ transicion:
         if (s == NULL) {
             printf("ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n", $3);
             registrar_error();
+        } else if (s->parametro == NULL) {
+            printf("ERROR SEMANTICO: la subrutina '%s' no recibe parametro.\n", $3);
+            registrar_error();
+        } else if ($5 < 1) {
+            printf("ERROR SEMANTICO: la subrutina '%s' debe repetirse al menos 1 vez.\n", $3);
+            registrar_error();
         } else {
             if (validar_alfabeto_subrutina(s)) {
                 insertar_subrutina(s, $5, $1, $8);
+            }
+        }
+    }
+    |
+    ID FLECHA ID PARENTESIS_IZQ PARENTESIS_DER FLECHA ID PUNTO_COMA
+    {
+        Subrutina *s = buscar_subrutina($3);
+
+        if (s == NULL) {
+            printf("ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n", $3);
+            registrar_error();
+        } else if (s->parametro != NULL) {
+            printf("ERROR SEMANTICO: la subrutina '%s' necesita un numero entre parentesis.\n", $3);
+            registrar_error();
+        } else {
+            if (validar_alfabeto_subrutina(s)) {
+                insertar_subrutina(s, 1, $1, $7);
             }
         }
     }
