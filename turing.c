@@ -35,8 +35,10 @@ void agregar_estado(char *nombre) {
     if (maquina.cantidad_estados < MAX_ESTADOS) {
         maquina.estados[maquina.cantidad_estados] = nombre;
         maquina.cantidad_estados++;
-
-       
+    } else {
+        /* la maquina esta llena: avisar en vez de perder el estado en silencio */
+        printf("ERROR SEMANTICO: la maquina supera el maximo de %d estados.\n", MAX_ESTADOS);
+        registrar_error();
     }
 }
 void terminar_maquina(void) {
@@ -135,9 +137,11 @@ void agregar_transicion(
         maquina.transiciones[maquina.cantidad_transiciones].movimiento = movimiento;
         maquina.transiciones[maquina.cantidad_transiciones].nota = NULL; /* inicializar nota como NULL */
 
-
-
         maquina.cantidad_transiciones++;
+    } else {
+        /* la maquina esta llena: avisar en vez de perder la transicion en silencio */
+        printf("ERROR SEMANTICO: la maquina supera el maximo de %d transiciones.\n", MAX_TRANSICIONES);
+        registrar_error();
     }
 }
 int existe_transicion(char *estado, char *simbolo) {
@@ -295,7 +299,9 @@ void conectar(char *desde, char *hacia, char *nota) {
                 MOV_QUIETO
             );
             Transicion *t = buscar_transicion(desde, simbolo);
-            t->nota = nota;
+            if (t != NULL) {   /* si no se pudo guardar (maquina llena), no hay a quien pegarle la nota */
+                t->nota = nota;
+            }
         }
     }
 }

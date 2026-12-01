@@ -260,7 +260,13 @@ transicion:
     {
         Subrutina *s = buscar_subrutina($3);
 
-        if (s == NULL) {
+        if (!existe_estado($1)) {
+            printf("ERROR SEMANTICO: el estado origen '%s' no fue declarado.\n", $1);
+            registrar_error();
+        } else if (!existe_estado($8)) {
+            printf("ERROR SEMANTICO: el estado destino '%s' no fue declarado.\n", $8);
+            registrar_error();
+        } else if (s == NULL) {
             printf("ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n", $3);
             registrar_error();
         } else if (s->parametro == NULL) {
@@ -269,10 +275,9 @@ transicion:
         } else if ($5 < 1) {
             printf("ERROR SEMANTICO: la subrutina '%s' debe repetirse al menos 1 vez.\n", $3);
             registrar_error();
-        }
-            else if (estamos_en_subrutina()) {
+        } else if (estamos_en_subrutina()) {
             registrar_llamada($1, $3, $5, $8);
-            }else {
+        } else {
             if (validar_alfabeto_subrutina(s)) {
                 insertar_subrutina(s, $5, $1, $8);
             }
@@ -283,7 +288,13 @@ transicion:
     {
         Subrutina *s = buscar_subrutina($3);
 
-        if (s == NULL) {
+        if (!existe_estado($1)) {
+            printf("ERROR SEMANTICO: el estado origen '%s' no fue declarado.\n", $1);
+            registrar_error();
+        } else if (!existe_estado($7)) {
+            printf("ERROR SEMANTICO: el estado destino '%s' no fue declarado.\n", $7);
+            registrar_error();
+        } else if (s == NULL) {
             printf("ERROR SEMANTICO: la subrutina '%s' no fue declarada.\n", $3);
             registrar_error();
         } else if (s->parametro != NULL) {
